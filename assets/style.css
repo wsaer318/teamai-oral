@@ -232,6 +232,12 @@ button { font: inherit; }
   .stats dd { font-size: 26px; }
   .qa { padding: 18px 16px 14px; }
 }
+@media (max-width: 440px) {
+  .chrono { grid-template-columns: 1fr; }
+  .chrono .chrono-actions { grid-column: 1; grid-row: 3; justify-content: stretch; }
+  .chrono .chrono-actions .btn { flex: 1; }
+  .chrono-total { font-size: 28px; }
+}
 @media print {
   .top, .chrono, .timeline, .legend, .qa-panel, .foot, .modal { display: none !important; }
   body { background: #fff; }
