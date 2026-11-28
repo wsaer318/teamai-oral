@@ -14,13 +14,14 @@
 <body>
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="#script">
+    <a class="brand" href="#court">
       <span class="brand-mark" aria-hidden="true">T</span>
       <span class="brand-text"><span class="brand-name">TeamAI</span><span class="brand-sub hand">soutenance J4 · préparation</span></span>
     </a>
     <nav class="tabs" aria-label="Sections">
-      <a href="#script" data-tab="script">Script<span class="long"> de la présentation</span></a>
-      <a href="#questions" data-tab="questions">Questions-réponses</a>
+      <a href="#court" data-tab="court">Version courte<span class="long"> · démo</span></a>
+      <a href="#complet" data-tab="complet">Version complète</a>
+      <a href="#questions" data-tab="questions">Questions<span class="long">-réponses</span></a>
     </nav>
     <div class="people" role="group" aria-label="Filtrer par personne" id="people"></div>
   </div>
@@ -30,8 +31,8 @@
   <section id="tab-script" class="tab" hidden>
     <div class="hero">
       <div class="hero-text">
-        <p class="kicker hand">présentation · exposé complet sur support</p>
-        <h1>Huit minutes, <span class="hl">quatre voix</span>.</h1>
+        <p class="kicker hand" id="script-kicker"></p>
+        <h1 id="script-h1"></h1>
         <div id="script-intro" class="intro"></div>
       </div>
       <dl class="stats" id="script-stats"></dl>

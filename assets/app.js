@@ -34,6 +34,7 @@
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/(?<!href=")(https?:\/\/[^\s<]*[^\s<.,;:)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
     .replace(/(\d) (?=\d{3}(?!\d))/g, "$1&nbsp;")
     .replace(/ ([:;?!»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
   const keyOf = (name) => name.trim().split(/\s+/)[0].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -60,26 +61,35 @@
   const paragraphs = (lines) => lines.join("\n").split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
   const items = (lines) => lines.map((l) => l.trim()).filter((l) => /^[-*] /.test(l)).map((l) => l.slice(2));
 
-  /* ---------- Lecture du script ---------- */
-  function parseScript(md) {
+  /* ---------- Lecture d'un script ----------
+     Titres « ## Prénom Nom » pour l'orateur, puis « ### Diapositive N : titre (D s) » ou « ### Démo A : titre (D s) ».
+     Sous chaque étape : le texte à dire, puis « **À l'écran** » (gestes) et « **À savoir** » (notes). */
+  function parseScript(md, sortByN) {
     const intro = [], slides = [];
-    let mode = "intro", speaker = null, cur = null;
+    let mode = "intro", speaker = null, cur = null, part = "spoken";
     for (const line of md.split(/\r?\n/)) {
       let m;
       if (line.startsWith("# ")) continue;
-      if ((m = line.match(/^## (.+?)\s*\(/))) { mode = "body"; speaker = keyOf(m[1]); cur = null; continue; }
-      if ((m = line.match(/^### Diapositive (\d+)\s*:\s*(.+?)\s*\((\d+)\s*s\)\s*$/))) {
-        cur = { n: +m[1], title: cap(m[2]), dur: +m[3], speaker, spoken: [], notes: [], inNotes: false };
-        slides.push(cur); continue;
+      if ((m = line.match(/^## (.+?)(?:\s*\(.*)?$/))) { mode = "body"; speaker = keyOf(m[1]); cur = null; continue; }
+      if ((m = line.match(/^### (?:Diapositive (\d+)|Démo ([A-Z]))\s*:\s*(.+?)\s*\((\d+)\s*s\)\s*$/))) {
+        const demo = Boolean(m[2]);
+        cur = { n: demo ? null : +m[1], demo: demo ? m[2] : null, key: demo ? `demo-${m[2].toLowerCase()}` : m[1],
+                title: cap(m[3]), dur: +m[4], speaker, spoken: [], notes: [], screen: [] };
+        part = "spoken"; slides.push(cur); continue;
       }
       if (line.trim() === "---") { if (mode === "intro") mode = "body"; cur = null; continue; }
       if (mode === "intro") { intro.push(line); continue; }
       if (!cur) continue;
-      if (/^\*\*À savoir\*\*\s*$/.test(line.trim())) { cur.inNotes = true; continue; }
-      (cur.inNotes ? cur.notes : cur.spoken).push(line);
+      if (/^\*\*À savoir\*\*\s*$/.test(line.trim())) { part = "notes"; continue; }
+      if (/^\*\*À l'écran\*\*\s*$/.test(line.trim())) { part = "screen"; continue; }
+      cur[part].push(line);
     }
-    slides.sort((a, b) => a.n - b.n);
-    for (const s of slides) { s.paras = paragraphs(s.spoken); s.items = items(s.notes); s.words = words(s.paras.join(" ")); }
+    if (sortByN) slides.sort((a, b) => a.n - b.n);
+    for (const s of slides) {
+      s.paras = paragraphs(s.spoken); s.items = items(s.notes); s.words = words(s.paras.join(" "));
+      s.steps = s.screen.map((l) => l.trim()).filter((l) => /^\d+\.\s/.test(l)).map((l) => l.replace(/^\d+\.\s+/, ""));
+      s.label = s.demo ? `Démo ${s.demo}` : `Diapo ${s.n}`;
+    }
     return { intro, slides };
   }
 
@@ -135,21 +145,29 @@
   /* ---------- Onglet script ---------- */
   const relayIcon = '<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7.5c6-1.5 13-1.2 22-.5M17 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  function renderScript(data) {
+  const VERSIONS = {
+    court:   { kicker: "version courte · 8 minutes, démonstration comprise", h1: 'Quelques diapos, <span class="hl">surtout la démo</span>.' },
+    complet: { kicker: "version complète · exposé sur support", h1: 'Huit minutes, <span class="hl">quatre voix</span>.' },
+  };
+
+  function renderScript(data, version) {
     state.slides = data.slides;
+    $("#script-kicker").textContent = VERSIONS[version].kicker;
+    $("#script-h1").innerHTML = VERSIONS[version].h1;
     $("#script-intro").innerHTML = blocks(data.intro);
 
     const tl = $("#timeline"), lg = $("#legend"), list = $("#slides");
     tl.innerHTML = ""; lg.innerHTML = ""; list.innerHTML = "";
     const totals = {};
-    data.slides.forEach((s, i) => {
+    data.slides.forEach((s) => {
       totals[s.speaker] = (totals[s.speaker] || 0) + s.dur;
-      const seg = el("button", { type: "button", class: "seg", "data-p": s.speaker, "data-n": s.n, style: `--d:${s.dur}`, title: `Diapositive ${s.n} · ${s.title} · ${PEOPLE[s.speaker]?.name} · ${s.dur} s` },
-        `<b>${s.n}</b><small>${esc(PEOPLE[s.speaker]?.name || "")} · ${s.dur} s</small>`);
-      seg.addEventListener("click", () => $(`#diapo-${s.n}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      const seg = el("button", { type: "button", class: `seg${s.demo ? " demo" : ""}`, "data-p": s.speaker, "data-n": s.key, style: `--d:${s.dur}`,
+        title: `${s.label} · ${s.title} · ${PEOPLE[s.speaker]?.name} · ${s.dur} s` },
+        `<b>${s.demo ? `démo ${s.demo}` : s.n}</b><small>${esc(PEOPLE[s.speaker]?.name || "")} · ${s.dur} s</small>`);
+      seg.addEventListener("click", () => $(`#etape-${s.key}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
       tl.append(seg);
 
-      const card = el("article", { class: "slide", id: `diapo-${s.n}`, "data-p": s.speaker });
+      const card = el("article", { class: `slide${s.demo ? " demo" : ""}`, id: `etape-${s.key}`, "data-p": s.speaker });
       const spoken = s.paras.map((p, j) => {
         const isRelay = j === s.paras.length - 1 && p.length < 70 && ORDER.some((k) => new RegExp(`\\b${PEOPLE[k].name}\\b`).test(p)) && /\.$/.test(p);
         if (isRelay) {
@@ -159,15 +177,17 @@
         const html = inline(p).replace(/\[([^\]]+)\]/g, '<span class="optional">$1</span>');
         return `<p>${html}</p>`;
       }).join("");
+      const num = s.demo ? `<div class="slide-num demo-num"><small>démo</small>${s.demo}</div>` : `<div class="slide-num">${String(s.n).padStart(2, "0")}</div>`;
       card.innerHTML = `
         <div class="slide-main">
           <div class="slide-head">
-            <div class="slide-num">${String(s.n).padStart(2, "0")}</div>
+            ${num}
             <div class="slide-title">
               <h2>${inline(s.title)}</h2>
-              <div class="meta"><span class="pill">${esc(PEOPLE[s.speaker]?.full || s.speaker)}</span><span class="tag">${s.dur} s</span><span class="tag">${s.words} mots</span></div>
+              <div class="meta"><span class="pill">${esc(PEOPLE[s.speaker]?.full || s.speaker)}</span><span class="tag">${s.dur} s</span><span class="tag">${s.words} mots</span>${s.demo ? "" : `<span class="tag">diapositive ${s.n}</span>`}</div>
             </div>
           </div>
+          ${s.steps.length ? `<div class="screen"><h3>À l'écran</h3><ol>${s.steps.map((t) => `<li>${inline(t)}</li>`).join("")}</ol></div>` : ""}
           <div class="spoken">${spoken}</div>
         </div>
         ${s.items.length ? `<aside class="notes"><h3>À savoir <small>ne pas lire</small></h3><ul>${s.items.map((t) => `<li>${inline(t)}</li>`).join("")}</ul></aside>` : ""}`;
@@ -183,11 +203,12 @@
     const p = state.person;
     const mine = p === "tous" ? state.slides : state.slides.filter((s) => s.speaker === p);
     const dur = mine.reduce((a, s) => a + s.dur, 0), w = mine.reduce((a, s) => a + s.words, 0);
+    const nSlides = mine.filter((s) => !s.demo).length, nDemos = mine.filter((s) => s.demo).length;
     $("#script-stats").innerHTML = `
-      <div><dt>${p === "tous" ? "durée cible" : "ton temps de parole"}</dt><dd>${fmtLong(dur)}</dd></div>
-      <div><dt>diapositives</dt><dd>${mine.length}</dd></div>
+      <div><dt>${p === "tous" ? "durée du contenu" : "ton temps de parole"}</dt><dd>${fmtLong(dur)}</dd></div>
+      <div><dt>${nDemos ? "diapos + démos" : "diapositives"}</dt><dd>${nSlides}${nDemos ? ` + ${nDemos}` : ""}</dd></div>
       <div><dt>mots à dire</dt><dd>${w.toLocaleString("fr-FR")}</dd></div>
-      <div><dt>${p === "tous" ? "orateurs" : "diapos"}</dt><dd>${p === "tous" ? "4" : mine.map((s) => s.n).join(", ")}</dd></div>`;
+      <div><dt>${p === "tous" ? "orateurs" : "tes étapes"}</dt><dd>${p === "tous" ? "4" : mine.map((s) => s.demo ? s.demo : s.n).join(", ")}</dd></div>`;
   }
 
   /* ---------- Chronomètre ---------- */
@@ -222,8 +243,8 @@
     focus() {
       document.querySelectorAll(".slide.live, .seg.live").forEach((n) => n.classList.remove("live"));
       const s = this.list[this.idx]; if (!s) return;
-      const card = $(`#diapo-${s.n}`); card?.classList.add("live");
-      $(`.seg[data-n="${s.n}"]`)?.classList.add("live");
+      const card = $(`#etape-${s.key}`); card?.classList.add("live");
+      $(`.seg[data-n="${s.key}"]`)?.classList.add("live");
       if (card && !card.hidden && state.tab === "script") card.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     paint() {
@@ -233,7 +254,7 @@
       const s = this.list[this.idx], cur = $("#ch-current"), sb = $("#ch-slide-bar");
       if (s) {
         const c = this.current(), over = c > s.dur;
-        cur.innerHTML = `<span class="t${over ? " over" : ""}">${fmt(c)} / ${fmt(s.dur)}</span>Diapo <b>${s.n}</b> · ${esc(PEOPLE[s.speaker]?.name || "")}<span class="sep"></span>${esc(s.title)}`;
+        cur.innerHTML = `<span class="t${over ? " over" : ""}">${fmt(c)} / ${fmt(s.dur)}</span><b>${esc(s.label)}</b> · ${esc(PEOPLE[s.speaker]?.name || "")}<span class="sep"></span>${esc(s.title)}`;
         sb.style.width = `${Math.min(100, (c / s.dur) * 100)}%`; sb.classList.toggle("over", over);
       } else {
         cur.innerHTML = `<b>Répétition terminée.</b> ${total > target ? `Dépassement de ${fmt(total - target)}.` : `Marge de ${fmt(target - total)}.`}`;
@@ -246,7 +267,7 @@
       const box = $("#ch-recap"); box.hidden = false;
       box.innerHTML = this.list.map((s, i) => {
         const t = this.laps[i] || 0, d = Math.round(t - s.dur);
-        return `<li><b>${s.n}</b><span>${esc(PEOPLE[s.speaker]?.name || "")}</span><span>${fmt(t)}</span><span class="d ${d > 3 ? "over" : d < -3 ? "under" : ""}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} s</span></li>`;
+        return `<li><b>${s.demo ? s.demo : s.n}</b><span>${esc(PEOPLE[s.speaker]?.name || "")}</span><span>${fmt(t)}</span><span class="d ${d > 3 ? "over" : d < -3 ? "under" : ""}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} s</span></li>`;
       }).join("");
     },
   };
@@ -329,10 +350,16 @@
 
   /* ---------- Onglets et clavier ---------- */
   function route() {
-    state.tab = location.hash === "#questions" ? "questions" : "script";
+    const h = location.hash;
+    state.tab = h === "#questions" ? "questions" : "script";
+    const version = h === "#complet" || h === "#script" ? "complet" : "court";
     $("#tab-script").hidden = state.tab !== "script";
     $("#tab-questions").hidden = state.tab !== "questions";
-    document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === state.tab));
+    document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("active",
+      state.tab === "questions" ? a.dataset.tab === "questions" : a.dataset.tab === version));
+    if (state.tab === "script" && state.scripts && state.version !== version) {
+      state.version = version; renderScript(state.scripts[version], version); applyFilter();
+    }
   }
   window.addEventListener("hashchange", () => { $("#modal").hidden = true; route(); window.scrollTo({ top: 0 }); });
   document.addEventListener("keydown", (e) => {
@@ -351,10 +378,13 @@
     return r.text();
   }
   renderPeople(); route();
-  Promise.all([load("script_presentation.md"), load("questions_reponses.md")])
-    .then(([script, qa]) => {
-      renderScript(parseScript(script)); renderQA(parseQA(qa));
-      $("#loading").hidden = true; applyFilter(); route();
+  Promise.all([load("script_court.md"), load("script_presentation.md"), load("questions_reponses.md")])
+    .then(([court, complet, qa]) => {
+      state.scripts = { court: parseScript(court, false), complet: parseScript(complet, true) };
+      renderQA(parseQA(qa));
+      $("#loading").hidden = true;
+      state.version = "court"; renderScript(state.scripts.court, "court");
+      route(); applyFilter();
     })
     .catch((err) => {
       $("#loading").innerHTML = `Impossible de lire les fichiers Markdown (${esc(err.message)}).<br>Ouvrez la page depuis un serveur web, pas en double-cliquant sur le fichier.`;

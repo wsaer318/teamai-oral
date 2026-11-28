@@ -243,3 +243,20 @@ button { font: inherit; }
   body { background: #fff; }
   .slide, .qa { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
 }
+
+/* ---------- Démonstrations (version courte) ---------- */
+.seg.demo { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.16) 0 8px, transparent 8px 16px); }
+.seg.demo b { font-size: 17px; }
+.slide.demo { background: linear-gradient(180deg, #FFFDF8, var(--card)); }
+.slide.demo::after { content: ""; position: absolute; right: 0; top: 0; width: 120px; height: 120px; pointer-events: none;
+  background: radial-gradient(circle at 100% 0, var(--c-soft), transparent 70%); opacity: .8; }
+.demo-num { display: flex; flex-direction: column; align-items: center; line-height: .8; }
+.demo-num small { font-size: 15px; font-weight: 700; letter-spacing: .04em; margin-bottom: 4px; }
+.screen { background: var(--c-soft); border-radius: 12px; padding: 16px 20px 14px; margin: 0 0 20px; max-width: 80ch; }
+.screen h3 { font-family: "Kalam", cursive; font-weight: 700; font-size: 18px; color: var(--c); margin-bottom: 8px; }
+.screen ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.screen li { counter-increment: step; position: relative; padding-left: 36px; margin-bottom: 8px; font-size: 16px; line-height: 1.5; }
+.screen li:last-child { margin-bottom: 0; }
+.screen li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--c); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.screen code { background: rgba(255,255,255,.65); }
