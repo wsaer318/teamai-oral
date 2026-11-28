@@ -2,10 +2,10 @@
 
 D'après les échanges de la promo, la soutenance tiendrait en 8 minutes en tout : quelques diapositives, puis surtout la démonstration. Cette version suit ce format. La version complète reste prête si l'enseignant demande l'exposé sur support.
 
-Déroulé : trois diapositives, les deux démonstrations, puis deux diapositives pour le résultat et la conclusion. Le contenu dure 7 min 20, ce qui laisse 40 s de marge pour passer d'une fenêtre à l'autre.
+Support projeté : [presentation_courte.pdf](presentation_courte.pdf), six diapositives tirées de la version complète. Déroulé : trois diapositives, la diapositive 4 « Place à la démo » reste affichée pendant qu'on bascule, les deux démonstrations, puis les diapositives 5 et 6 pour le résultat et la conclusion. Le contenu dure 7 min 20, ce qui laisse 40 s de marge pour passer d'une fenêtre à l'autre.
 
 Avant de passer :
-- **une seule machine projette, celle de Nassim**, qui fait tourner le volet B. Le PDF de la présentation et le site du volet A s'ouvrent aussi sur elle ;
+- **une seule machine projette, celle de Nassim**, qui fait tourner le volet B. Le PDF de la présentation courte et le site du volet A s'ouvrent aussi sur elle ;
 - le site du volet A est déjà ouvert dans un onglet : https://lindaboukhit.github.io/TeamAI/ ;
 - l'interface du volet B (Vigie) est lancée, réglée sur « 1 agent » et « adapté », et le modèle a été chargé par une analyse à blanc ;
 - les vidéos de secours des deux démonstrations sont prêtes à être lancées.
@@ -17,8 +17,8 @@ Avant de passer :
 | Diapo 3 | Architecture B | Linda | 40 s |
 | Démo A | Le site de détection | Bachar | 110 s |
 | Démo B | L'explication en local | Nassim | 140 s |
-| Diapo 8 | Ce que vaut l'explication | Alain | 45 s |
-| Diapo 13 | Conclusion | Alain | 35 s |
+| Diapo 5 | Ce que vaut l'explication | Alain | 45 s |
+| Diapo 6 | Conclusion | Alain | 35 s |
 
 ---
 
@@ -85,7 +85,7 @@ Sur le test réservé, ce modèle atteint une macro-F1 de 0,994, avec deux fois 
 Nassim, l'explication.
 
 **À l'écran**
-1. Basculer sur l'onglet du site, déjà ouvert : https://lindaboukhit.github.io/TeamAI/
+1. Laisser la diapositive 4 « Place à la démo » à l'écran, puis basculer sur l'onglet du site, déjà ouvert : https://lindaboukhit.github.io/TeamAI/
 2. Cliquer sur « Plusieurs blocs », puis sur « Analyser les logs ».
 3. Montrer le bilan du lot, puis la barre de score d'un bloc avec le repère du seuil.
 4. Activer le filtre des anomalies, puis déplier la séquence d'un bloc anormal.
@@ -128,7 +128,7 @@ Alain, ce que vaut cette explication.
 
 ## Alain Evina
 
-### Diapositive 8 : ce que vaut l'explication (45 s)
+### Diapositive 5 : ce que vaut l'explication (45 s)
 
 Une réponse bien formée n'est pas forcément juste. Deux annotateurs ont donc noté 30 cas du test réservé à l'aveugle, sans savoir quelle configuration ils lisaient.
 
@@ -137,12 +137,12 @@ Avec le LoRA, la note passe de 7,03 à 7,87 sur 8. Le gain vient surtout de l'ex
 Trois agents font moins bien qu'un seul, pour trois fois plus de temps.
 
 **À savoir**
-- Pour arriver à cette diapositive depuis la 3 : dans le PDF, taper 8 dans le numéro de page.
+- Revenir au PDF de la présentation courte et passer de la diapositive 4 à la 5. C'est la diapositive 8 de la version complète.
 - La note sur 8 combine exactitude des faits, appui sur les sources, abstention et utilité.
 - Accord entre annotateurs faible à modéré avant confrontation, mais même classement avec les notes indépendantes.
 - Échantillon réduit : 30 cas, annotateurs de l'équipe, pas de test de significativité.
 
-### Diapositive 13 : conclusion (35 s)
+### Diapositive 6 : conclusion (35 s)
 
 Pour conclure : détecter est livré, expliquer exige des preuves.
 
