@@ -129,6 +129,7 @@
     document.querySelectorAll(".seg").forEach((n) => n.classList.toggle("dim", p !== "tous" && n.dataset.p !== p));
     document.querySelectorAll(".qa-group").forEach((n) => { n.hidden = p !== "tous" && n.dataset.p !== p && n.dataset.p !== "tous"; });
     renderStats();
+    if (state.slides.length) chrono.reset();
   }
 
   /* ---------- Onglet script ---------- */
@@ -143,7 +144,7 @@
     const totals = {};
     data.slides.forEach((s, i) => {
       totals[s.speaker] = (totals[s.speaker] || 0) + s.dur;
-      const seg = el("button", { type: "button", class: "seg", "data-p": s.speaker, style: `--d:${s.dur}`, title: `Diapositive ${s.n} · ${s.title} · ${PEOPLE[s.speaker]?.name} · ${s.dur} s` },
+      const seg = el("button", { type: "button", class: "seg", "data-p": s.speaker, "data-n": s.n, style: `--d:${s.dur}`, title: `Diapositive ${s.n} · ${s.title} · ${PEOPLE[s.speaker]?.name} · ${s.dur} s` },
         `<b>${s.n}</b><small>${esc(PEOPLE[s.speaker]?.name || "")} · ${s.dur} s</small>`);
       seg.addEventListener("click", () => $(`#diapo-${s.n}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
       tl.append(seg);
@@ -175,9 +176,6 @@
     for (const k of ORDER) if (totals[k]) {
       lg.append(el("span", { "data-p": k }, `<i></i><b>${PEOPLE[k].name}</b> ${fmtLong(totals[k])}`));
     }
-    state.totalTarget = data.slides.reduce((a, s) => a + s.dur, 0);
-    $("#ch-target").textContent = fmt(state.totalTarget);
-    chrono.reset();
   }
 
   function renderStats() {
@@ -194,11 +192,11 @@
 
   /* ---------- Chronomètre ---------- */
   const chrono = {
-    running: false, startedAt: 0, acc: 0, idx: 0, laps: [], timer: null,
+    running: false, startedAt: 0, acc: 0, idx: 0, laps: [], timer: null, list: [], target: 0,
     elapsed() { return this.acc + (this.running ? (performance.now() - this.startedAt) / 1000 : 0); },
     current() { return this.elapsed() - this.laps.reduce((a, b) => a + b, 0); },
     toggle() {
-      if (this.idx >= state.slides.length) this.reset();
+      if (this.idx >= this.list.length) this.reset();
       if (this.running) { this.acc = this.elapsed(); this.running = false; clearInterval(this.timer); }
       else { this.startedAt = performance.now(); this.running = true; this.timer = setInterval(() => this.paint(), 200); this.focus(); }
       this.paint();
@@ -206,27 +204,33 @@
     next() {
       if (!this.running && !this.acc) return;
       this.laps.push(this.current()); this.idx++;
-      if (this.idx >= state.slides.length) { this.acc = this.elapsed(); this.running = false; clearInterval(this.timer); this.recap(); }
+      if (this.idx >= this.list.length) { this.acc = this.elapsed(); this.running = false; clearInterval(this.timer); this.recap(); }
       else this.focus();
       this.paint();
     },
+    /* Toute l'équipe : les 13 diapositives. Une personne : seulement les siennes, avec son temps cible. */
     reset() {
       clearInterval(this.timer); Object.assign(this, { running: false, acc: 0, idx: 0, laps: [] });
+      const p = state.person;
+      this.list = p === "tous" ? state.slides : state.slides.filter((s) => s.speaker === p);
+      this.target = this.list.reduce((a, s) => a + s.dur, 0);
+      $("#ch-target").textContent = fmt(this.target);
+      $("#ch-label").textContent = p === "tous" ? "répétition de toute l'équipe" : `répétition solo · ${PEOPLE[p].name}`;
       $("#ch-recap").hidden = true; this.paint();
       document.querySelectorAll(".slide.live, .seg.live").forEach((n) => n.classList.remove("live"));
     },
     focus() {
       document.querySelectorAll(".slide.live, .seg.live").forEach((n) => n.classList.remove("live"));
-      const s = state.slides[this.idx]; if (!s) return;
+      const s = this.list[this.idx]; if (!s) return;
       const card = $(`#diapo-${s.n}`); card?.classList.add("live");
-      document.querySelectorAll(".seg")[this.idx]?.classList.add("live");
+      $(`.seg[data-n="${s.n}"]`)?.classList.add("live");
       if (card && !card.hidden && state.tab === "script") card.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     paint() {
-      const total = this.elapsed(), target = state.totalTarget || 480;
+      const total = this.elapsed(), target = this.target || 480;
       $("#ch-total").textContent = fmt(total);
       const tb = $("#ch-total-bar"); tb.style.width = `${Math.min(100, (total / target) * 100)}%`; tb.classList.toggle("over", total > target);
-      const s = state.slides[this.idx], cur = $("#ch-current"), sb = $("#ch-slide-bar");
+      const s = this.list[this.idx], cur = $("#ch-current"), sb = $("#ch-slide-bar");
       if (s) {
         const c = this.current(), over = c > s.dur;
         cur.innerHTML = `<span class="t${over ? " over" : ""}">${fmt(c)} / ${fmt(s.dur)}</span>Diapo <b>${s.n}</b> · ${esc(PEOPLE[s.speaker]?.name || "")}<span class="sep"></span>${esc(s.title)}`;
@@ -235,12 +239,12 @@
         cur.innerHTML = `<b>Répétition terminée.</b> ${total > target ? `Dépassement de ${fmt(total - target)}.` : `Marge de ${fmt(target - total)}.`}`;
         sb.style.width = "100%"; sb.classList.toggle("over", total > target);
       }
-      $("#ch-toggle").textContent = this.running ? "Pause" : (this.acc && this.idx < state.slides.length ? "Reprendre" : "Démarrer");
+      $("#ch-toggle").textContent = this.running ? "Pause" : (this.acc && this.idx < this.list.length ? "Reprendre" : "Démarrer");
       $("#ch-next").disabled = !this.running;
     },
     recap() {
       const box = $("#ch-recap"); box.hidden = false;
-      box.innerHTML = state.slides.map((s, i) => {
+      box.innerHTML = this.list.map((s, i) => {
         const t = this.laps[i] || 0, d = Math.round(t - s.dur);
         return `<li><b>${s.n}</b><span>${esc(PEOPLE[s.speaker]?.name || "")}</span><span>${fmt(t)}</span><span class="d ${d > 3 ? "over" : d < -3 ? "under" : ""}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} s</span></li>`;
       }).join("");
