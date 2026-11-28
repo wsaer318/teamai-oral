@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamAI · Préparation de la soutenance</title>
+<meta name="description" content="Script de la présentation et questions-réponses de l'équipe TeamAI pour la soutenance du projet NLP 2.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C4593A'/%3E%3Cpath d='M18 20h28v7H35.5v21h-7V27H18z' fill='%23F4ECDF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#script">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <span class="brand-text"><span class="brand-name">TeamAI</span><span class="brand-sub hand">soutenance J4 · préparation</span></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#script" data-tab="script">Script<span class="long"> de la présentation</span></a>
+      <a href="#questions" data-tab="questions">Questions-réponses</a>
+    </nav>
+    <div class="people" role="group" aria-label="Filtrer par personne" id="people"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-script" class="tab" hidden>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="kicker hand">présentation · exposé complet sur support</p>
+        <h1>Huit minutes, <span class="hl">quatre voix</span>.</h1>
+        <div id="script-intro" class="intro"></div>
+      </div>
+      <dl class="stats" id="script-stats"></dl>
+    </div>
+    <div class="timeline" id="timeline" aria-label="Déroulé des diapositives"></div>
+    <div class="legend" id="legend"></div>
+
+    <div class="script-layout">
+      <div id="slides" class="slides"></div>
+      <aside class="chrono" id="chrono" aria-label="Chronomètre de répétition">
+        <p class="chrono-label hand">chronomètre de répétition</p>
+        <div class="chrono-total"><span id="ch-total">0:00</span><span class="chrono-target">/ <span id="ch-target">8:00</span></span></div>
+        <div class="bar"><span id="ch-total-bar"></span></div>
+        <div class="chrono-current" id="ch-current"></div>
+        <div class="bar small"><span id="ch-slide-bar"></span></div>
+        <div class="chrono-actions">
+          <button class="btn primary" id="ch-toggle" type="button">Démarrer</button>
+          <button class="btn" id="ch-next" type="button" disabled>Diapo suivante</button>
+          <button class="btn ghost" id="ch-reset" type="button">Remettre à zéro</button>
+        </div>
+        <p class="chrono-keys">Espace : démarrer ou mettre en pause · Flèche droite : diapo suivante · R : remettre à zéro</p>
+        <ol class="chrono-recap" id="ch-recap" hidden></ol>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-questions" class="tab" hidden>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="kicker hand">questions · 5 à 10 minutes, posées à toute l'équipe</p>
+        <h1>Chacun doit pouvoir <span class="hl">répondre à tout</span>.</h1>
+        <div id="qa-intro" class="intro"></div>
+      </div>
+      <div class="qa-panel">
+        <p class="chrono-label hand">révision</p>
+        <div class="progress-num"><span id="qa-done">0</span><span class="chrono-target">/ <span id="qa-total">0</span> maîtrisées</span></div>
+        <div class="bar"><span id="qa-bar"></span></div>
+        <div class="chrono-actions">
+          <button class="btn primary" id="qa-random" type="button">Question au hasard</button>
+          <button class="btn" id="qa-expand" type="button">Afficher toutes les réponses</button>
+        </div>
+        <p class="chrono-keys">Le tirage suit le filtre de personne. Cochez « je sais répondre » pour suivre votre progression, enregistrée dans ce navigateur.</p>
+      </div>
+    </div>
+    <div id="qa-groups"></div>
+  </section>
+
+  <p class="loading" id="loading">Chargement…</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p><strong>TeamAI</strong> · Alain Evina · Nassim Mezzai · Bachar Ben Slama · Linda Boukhit</p>
+    <p>NLP 2 · M2 Data &amp; IA · Sources : <a href="script_presentation.md">script</a> et <a href="questions_reponses.md">questions-réponses</a> en Markdown</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-q">
+    <div class="modal-head">
+      <span class="pill" id="modal-who"></span>
+      <button class="icon-btn" id="modal-close" type="button" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="modal-q" id="modal-q"></p>
+    <div class="modal-a" id="modal-a" hidden></div>
+    <div class="chrono-actions">
+      <button class="btn primary" id="modal-reveal" type="button">Voir la réponse</button>
+      <button class="btn" id="modal-next" type="button">Une autre question</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
