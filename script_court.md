@@ -115,12 +115,13 @@ Alain, ce que vaut cette explication.
 
 **À l'écran**
 1. Avant la soutenance : lancer `python -m volet_b.app.app` et ouvrir http://127.0.0.1:7860.
-2. Avant la soutenance : dans « Réglages du moteur », choisir « 1 agent » et « adapté », coller le chemin de l'adaptateur GGUF, puis lancer une analyse à blanc pour charger le modèle.
+2. Avant la soutenance : récupérer la dernière version du dépôt, puis vérifier dans « Réglages du moteur » que « 1 agent », « adapté » et le chemin de l'adaptateur sont bien remplis. Lancer une analyse à blanc pour charger le modèle.
 3. Pendant la démo : cliquer sur « Exemple : bloc anormal », puis sur « Analyser la trace ».
 4. Parler pendant le calcul, puis faire défiler le résultat : résumé, faits, hypothèses, informations manquantes.
 
 **À savoir**
-- L'interface démarre en « 3 agents » et « base ». Trois agents sont environ trois fois plus lents : bien vérifier les réglages avant de passer.
+- Depuis la correction du 28/11 (PR #93), l'interface démarre en « 1 agent », « adapté », avec l'adaptateur déjà renseigné. Avant cette correction, le mode 1 agent appelait une ancienne chaîne et chaque analyse était rejetée (« invalid_json ») : la démo doit tourner sur la version corrigée.
+- Trois agents sont environ trois fois plus lents et moins bien notés : ne pas les utiliser pendant la démo.
 - La première analyse charge le modèle et prend plus de temps : c'est pour cela qu'on la lance à blanc avant.
 - Sur la RTX 3050, le modèle occupe 3,7 Gio et génère environ 27 tokens par seconde.
 - L'interface refuse tout bloc du test réservé, et traite cinq blocs au plus.
