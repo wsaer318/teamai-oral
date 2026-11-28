@@ -8,7 +8,7 @@ Avant de passer :
 - **une seule machine projette, celle de Nassim**, qui fait tourner le volet B. Le PDF de la présentation courte et le site du volet A s'ouvrent aussi sur elle ;
 - le site du volet A est déjà ouvert dans un onglet : https://lindaboukhit.github.io/TeamAI/ ;
 - l'interface du volet B (Vigie) est lancée, réglée sur « 1 agent » et « adapté », et le modèle a été chargé par une analyse à blanc ;
-- les vidéos de secours des deux démonstrations sont prêtes à être lancées.
+- les vidéos de secours des deux démonstrations sont prêtes à être lancées : `volet_A.mp4` et `demo_B_secours_oral.mp4` (50 s, vrai passage en 1 agent adapté, attente accélérée et signalée à l'écran). Ne jamais montrer une vidéo tournée en mode factice.
 
 | Étape | Sujet | Qui | Durée |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Alain, ce que vaut cette explication.
 - La première analyse charge le modèle et prend plus de temps : c'est pour cela qu'on la lance à blanc avant.
 - Sur la RTX 3050, le modèle occupe 3,7 Gio et génère environ 27 tokens par seconde.
 - L'interface refuse tout bloc du test réservé, et traite cinq blocs au plus.
-- Si le modèle ne se charge pas : lancer la vidéo du volet B. Le mode factice de l'interface ne donne pas de vrais résultats, ne pas le présenter comme une démonstration.
+- Si le modèle ne se charge pas : lancer `demo_B_secours_oral.mp4` et la commenter de la même façon. Le mode factice de l'interface ne donne pas de vrais résultats, ne pas le présenter comme une démonstration.
 
 ## Alain Evina
 
