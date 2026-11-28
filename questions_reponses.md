@@ -119,7 +119,7 @@ L'accord indépendant était faible à modéré, avec un kappa pondéré de 0,17
 ## Alain Evina : modèle de langage, garde-fous, évaluation du volet B, comparaison
 
 **A1. Pourquoi Gemma 4 E4B ?**
-Nous avons commencé avec SmolLM2-1.7B, abandonné : 0,64 token par seconde sur processeur, 16 Go de mémoire, et il inventait des informations. Sur 40 blocs de validation, Gemma 4 E4B dans sa version QAT en 4 bits respectait le format partout, proposait des hypothèses sur les blocs anormaux et aucune sur les blocs sains. Granite, Qwen et SmolLM3 ont été écartés (ch. 4.1).
+Nous avons commencé avec SmolLM2-1.7B, abandonné surtout pour sa qualité : il ignorait les lignes d'avertissement et inventait des informations absentes de la trace. Sa lenteur tenait surtout à la première configuration, en pleine précision sur un processeur (0,64 token par seconde) ; en 4 bits avec llama.cpp, il passait à 1,9 token par seconde sur la même trace. Ce n'était donc pas le critère décisif. Sur 40 blocs de validation, Gemma 4 E4B dans sa version QAT en 4 bits respectait le format partout, proposait des hypothèses sur les blocs anormaux et aucune sur les blocs sains. Granite, Qwen et SmolLM3 ont été écartés (ch. 4.1).
 
 **A2. Qu'est-ce que QAT, et pourquoi llama.cpp ?**
 QAT signifie que le modèle a été entraîné en tenant compte de la quantification : il perd moins en passant en 4 bits. llama.cpp est un moteur d'inférence en C++ optimisé pour ces modèles quantifiés. Sur le poste cible, il occupe 3,7 Gio de mémoire graphique et génère environ 27 tokens par seconde (ch. 4.1 et 9.3).

@@ -57,7 +57,7 @@ Alain, les garde-fous.
 
 **À savoir**
 - Gemma 4 E4B QAT, format GGUF Q4_0 : 3,7 Gio de mémoire graphique et environ 27 tokens par seconde sur la RTX 3050 de 6 Go du poste cible.
-- Avant Gemma, nous avons essayé SmolLM2-1.7B, abandonné : 0,64 token par seconde sur CPU, 16 Go de mémoire, et il inventait des informations. Granite, Qwen et SmolLM3 ont aussi été écartés sur la validation.
+- Avant Gemma, nous avons essayé SmolLM2-1.7B, abandonné surtout pour sa qualité : il ignorait les avertissements et inventait des informations. Les 0,64 token par seconde venaient de la pleine précision sur CPU ; en 4 bits avec llama.cpp, il montait à 1,9 token par seconde. Granite, Qwen et SmolLM3 ont aussi été écartés sur la validation.
 - L'interface Gradio n'est accessible que depuis le poste. Elle traite au plus cinq blocs et refuse tout bloc du test réservé.
 - La configuration retenue au final est le LoRA avec un seul agent.
 
