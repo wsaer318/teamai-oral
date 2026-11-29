@@ -9,6 +9,7 @@ Avant de passer :
 - le site du volet A est déjà ouvert dans un onglet : https://lindaboukhit.github.io/TeamAI/ ;
 - l'interface du volet B (Vigie) est lancée, réglée sur « 1 agent » et « adapté », et le modèle a été chargé par une analyse à blanc ;
 - les vidéos de secours des deux démonstrations sont prêtes à être lancées : `volet_A.mp4` et `demo_B_secours_oral.mp4` (50 s, vrai passage en 1 agent adapté, attente accélérée et signalée à l'écran). Ne jamais montrer une vidéo tournée en mode factice.
+- la vidéo de présentation d'une minute (`TeamAI_presentation_1min.mp4`, 1 min 13, sous-titrée) est téléchargée sur la même machine, pour la fin si le temps le permet : https://github.com/LindaBOUKHIT/TeamAI/releases/download/v1.0/TeamAI_presentation_1min.mp4
 
 | Étape | Sujet | Qui | Durée |
 |---|---|---|---|
@@ -150,6 +151,8 @@ Pour conclure : détecter est livré, expliquer exige des preuves.
 Le volet A, maîtrisé de bout en bout, est rapide, gratuit et fiable pour signaler. Le volet B, emprunté, apporte la langue, mais son contrôle se construit autour de lui : faits calculés, contrôles, et adaptation sur nos propres exemples.
 
 Les deux se complètent : A trie, B explique les blocs signalés. Merci, nous sommes prêts pour vos questions.
+
+**S'il reste du temps** (au moins 1 min 30 avant la fin du créneau, avant les questions) : « Pour finir, le projet en une minute. » Lancer `TeamAI_presentation_1min.mp4` en plein écran, son activé. Sinon, ne pas la lancer : elle figure dans le courriel de remise.
 
 **À savoir**
 - Enchaîner A puis B : A signale 3 % des blocs du test. Expliquer seulement ceux-là prendrait environ 18 heures de GPU au lieu de 590 heures. Ces durées sont calculées, pas mesurées.
